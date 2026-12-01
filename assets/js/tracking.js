@@ -20,30 +20,43 @@
      the loader and the 'config' line below (keep window.gtag), or
      every page view will count twice.
      ---------------------------------------------------------- */
+  // gtag uses its own queue (gaDataLayer). On the shared dataLayer, GTM
+  // picks up the 'config' command and loads gtag.js a second time.
   var GA4_ID = 'G-JWKH73NLJC';
-  var s = document.createElement('script');
-  s.async = true;
-  s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA4_ID;
-  document.head.appendChild(s);
+  window.gaDataLayer = window.gaDataLayer || [];
   window.dataLayer = window.dataLayer || [];
-  function gtag(){ window.dataLayer.push(arguments); }
+  function gtag(){ window.gaDataLayer.push(arguments); }
   window.gtag = gtag;
   gtag('js', new Date());
   gtag('config', GA4_ID);
   // gtag('config', 'AW-XXXXXXXXX');   // Google Ads account (add when ready)
 
+  // The ~180 KB library loads after the page: on the first interaction, or
+  // 3.5 s after load. Commands queued before then are sent when it arrives.
+  var gtagLoaded = false;
+  function loadGtag() {
+    if (gtagLoaded) { return; }
+    gtagLoaded = true;
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA4_ID + '&l=gaDataLayer';
+    document.head.appendChild(s);
+  }
+  ['pointerdown', 'keydown', 'touchstart', 'scroll'].forEach(function (e) {
+    window.addEventListener(e, loadGtag, { once: true, passive: true });
+  });
+  if (document.readyState === 'complete') { setTimeout(loadGtag, 3500); }
+  else { window.addEventListener('load', function () { setTimeout(loadGtag, 3500); }); }
+
   // Current page's service, set via <body data-service="..."> on each page.
   var pageService = document.body.getAttribute('data-service') || 'general';
   var pagePath = window.location.pathname;
 
-  /** Send an event to gtag if active, otherwise to the dataLayer. */
+  /** Send an event to GA4, and to the dataLayer so GTM triggers can use it. */
   function track(eventName, params) {
     params = params || {};
-    if (typeof window.gtag === 'function') {
-      window.gtag('event', eventName, params);
-    } else {
-      window.dataLayer.push(Object.assign({ event: eventName }, params));
-    }
+    window.gtag('event', eventName, params);
+    window.dataLayer.push(Object.assign({ event: eventName }, params));
   }
 
   /* ----------------------------------------------------------
