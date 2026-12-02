@@ -16,12 +16,17 @@ const MOVED = {
   '/french-drain-systems/': '/french-drain-drain-tile/',
   '/tuckpointing-masonry/': '/tuckpointing/',
   '/basement-waterproofing/': '/basement-waterproofing-chicago/',
+  '/blog/': '/learning-center/',
 };
+
+// The 404 page's own file. Asked for directly, it answers 404 with no
+// redirect (the assets layer would otherwise bounce /404/ <-> /404 forever).
+const NOT_FOUND_PATHS = ['/404', '/404/', '/404.html'];
 
 function canonicalPath(pathname) {
   let p = pathname;
-  // /foo/index.html -> /foo/
-  if (p.endsWith('/index.html')) { p = p.slice(0, -'index.html'.length); }
+  // /foo/index.html, /foo/index and /foo/index/ -> /foo/
+  p = p.replace(/\/index(\.html)?\/?$/, '/');
   // Page URLs end in a slash; files (anything with an extension) do not.
   const last = p.slice(p.lastIndexOf('/') + 1);
   if (last && !last.includes('.')) { p += '/'; }
@@ -34,6 +39,8 @@ export default {
     const isOurHost = url.hostname === CANONICAL_HOST || url.hostname === BARE_HOST;
 
     // Only page requests are normalized; local previews and workers.dev pass through.
+    if (NOT_FOUND_PATHS.includes(url.pathname)) return notFound(request, env);
+
     if (isOurHost && (request.method === 'GET' || request.method === 'HEAD')) {
       const path = canonicalPath(url.pathname);
       if (url.protocol !== 'https:' || url.hostname !== CANONICAL_HOST || path !== url.pathname) {
