@@ -44,6 +44,8 @@ export default {
     if (isOurHost && (request.method === 'GET' || request.method === 'HEAD')) {
       const path = canonicalPath(url.pathname);
       if (url.protocol !== 'https:' || url.hostname !== CANONICAL_HOST || path !== url.pathname) {
+        // A redirect that would only land on a 404 is a wasted hop: answer 404 here.
+        if (!(await pageExists(path, url, env))) return notFound(request, env);
         return Response.redirect(CANONICAL_ORIGIN + path + url.search, 301);
       }
     }
@@ -103,6 +105,14 @@ const SCHEDULED = {
   '/learning-center/french-drains-in-chicago-where-does-the-water-go/': '2026-12-31',
   '/learning-center/basement-piering-what-does-the-process-address/': '2026-12-31',
 };
+
+// Whether the canonical path serves something: a static file, or a page that
+// is not a scheduled post still waiting for its date.
+async function pageExists(path, url, env) {
+  if (SCHEDULED[path] && !isLive(SCHEDULED[path])) return false;
+  const res = await env.ASSETS.fetch(new Request(new URL(path, url.origin)));
+  return res.status !== 404;
+}
 
 function isLive(date) {
   return Date.now() >= Date.parse(`${date}T06:00:00Z`);
