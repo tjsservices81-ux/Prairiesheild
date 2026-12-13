@@ -21,7 +21,7 @@ The real gaps were:
 
 1. **No path from commercial pages to supporting content.** Eight of nine priority service
    pages linked to no Learning Center guide. *Fixed:* every priority service page now has a
-   guide section (40 contextual links).
+   guide section (40 contextual links; 37 after the three cards for held posts were removed).
 2. **Emergency flooding page did not answer the "who to call" searches** behind its 1,198
    impressions (www + non-www) and the 1,000+ impressions of "who to call" queries.
    *Fixed:* new section "Who Should You Call When Your Basement Floods in Chicago?", new
@@ -225,21 +225,34 @@ Otherwise it sends a second `form_start`, and its `form_submit` also counts fail
 PageSpeed Insights API was over its anonymous quota. Field data (CrUX) does not exist for this
 site yet (too little traffic), so all numbers are **lab** data.
 
-| Page | Device | Score | LCP | TBT | CLS | TTFB |
+Before = live site on Dec 12 before any change in this round; after = live site after the last
+deploy (commit `90be6f1`). One run each, so TBT moves by ±100 ms between runs on its own; part of
+the after-pass ran while a crawler was also running on the same machine.
+
+| Page | Device | Score before → after | LCP before → after | TBT before → after | CLS | Page weight |
 |---|---|---|---|---|---|---|
-| Home | Mobile | 91 | 2.48 s | 282 ms | 0.000 | 115 ms |
-| Home | Desktop | 99 | 0.77 s | 0 ms | 0.000 | 118 ms |
-| Foundation repair | Mobile / Desktop | 100 / 100 | 1.30 / 0.38 s | 52 / 34 ms | 0 | ~140 ms |
-| Basement waterproofing | Mobile / Desktop | 100 / 100 | 1.22 / 0.37 s | 0 / 52 ms | 0 | ~125 ms |
-| Emergency flooding | Mobile / Desktop | 100 / 100 | 1.22 / 0.37 s | 12 / 0 ms | 0 | ~130 ms |
-| Sump pump | Mobile / Desktop | 100 / 100 | 1.23 / 0.36 s | 45 / 21 ms | 0 | ~115 ms |
-| Crawl space | Mobile / Desktop | 100 / 100 | 1.24 / 0.37 s | 0 / 0 ms | 0 | ~115 ms |
+| Home | Mobile | 91 → 96 | 2.48 → 2.59 s | 282 → 87 ms | 0 → 0 | 390 → 389 KB |
+| Home | Desktop | 99 → 99 | 0.77 → 0.75 s | 0 → 8 ms | 0 → 0 | 884 → 885 KB |
+| Foundation repair | Mobile | 100 → 100 | 1.30 → 1.25 s | 52 → 32 ms | 0 → 0 | 361 → 362 KB |
+| Foundation repair | Desktop | 100 → 100 | 0.38 → 0.37 s | 34 → 5 ms | 0 → 0 | 383 → 384 KB |
+| Basement waterproofing | Mobile | 100 → 100 | 1.22 → 1.22 s | 0 → 65 ms | 0 → 0 | 465 → 466 KB |
+| Basement waterproofing | Desktop | 100 → 100 | 0.37 → 0.36 s | 52 → 34 ms | 0 → 0 | 487 → 488 KB |
+| Emergency flooding | Mobile | 100 → 99 | 1.22 → 1.24 s | 12 → 127 ms | 0 → 0 | 275 → 278 KB |
+| Emergency flooding | Desktop | 100 → 100 | 0.37 → 0.37 s | 0 → 49 ms | 0 → 0 | 438 → 440 KB |
+| Sump pump | Mobile | 100 → 98 | 1.23 → 1.24 s | 45 → 153 ms | 0 → 0 | 299 → 300 KB |
+| Sump pump | Desktop | 100 → 99 | 0.36 → 0.36 s | 21 → 93 ms | 0 → 0 | 321 → 322 KB |
+| Crawl space | Mobile | 100 → 100 | 1.24 → 1.21 s | 0 → 62 ms | 0 → 0 | 330 → 331 KB |
+| Crawl space | Desktop | 100 → 100 | 0.37 → 0.37 s | 0 → 29 ms | 0 → 0 | 352 → 353 KB |
+
+**Reading:** no regression. LCP and CLS are unchanged within measurement noise, every page still
+meets the "good" lab thresholds, and the pages grew by 1–3 KB (the new text sections). No
+performance improvement is claimed either: the score changes come from TBT, which varies
+between runs.
 
 The homepage mobile LCP element is the hero image. It is already preloaded, `fetchpriority=high`
 and not lazy-loaded; the delay is render time inside a very tall hero section. No performance
 change was made: every page meets the "good" thresholds in the lab and the risk outweighs the
-gain. This round added text sections and ~1 KB of JS/CSS, so no regression is expected. Re-run
-Lighthouse after deploy to record "after" values.
+gain.
 
 ---
 
@@ -247,12 +260,12 @@ Lighthouse after deploy to record "after" values.
 
 | Primary keyword | Secondary | Target URL | Intent | Supporting guides (live + scheduled) | Cannibalization risk | Next action |
 |---|---|---|---|---|---|---|
-| basement waterproofing chicago | chicago basement waterproofing, waterproofing company chicago, basement waterproofing near me | `/basement-waterproofing-chicago/` | Commercial local | 6 (see §6) | **High:** posts #1, #13, #15 (and #17 vs `/service-areas/chicago/`) | Hold or retitle #1, #13, #15 |
-| foundation repair chicago | foundation repair service, structural foundation repair | `/foundation-repair/` | Commercial local | 6 | **High:** post #7 plus existing guide `/learning-center/foundation-repair-chicago/` | Hold or retitle #7 |
-| who to call for basement flooding | basement flooding who to call, flooded basement help | `/emergency-basement-flooding/` | Urgent / commercial | 5 | **High:** post #2 (same question, now answered on this page); medium: #9 | Hold #2 |
+| basement waterproofing chicago | chicago basement waterproofing, waterproofing company chicago, basement waterproofing near me | `/basement-waterproofing-chicago/` | Commercial local | 6 (see §6) | **High:** posts #1, #13, #15 (and #17 vs `/service-areas/chicago/`) | Held: #1, #13, #15 (in `drafts/`) |
+| foundation repair chicago | foundation repair service, structural foundation repair | `/foundation-repair/` | Commercial local | 6 | **High:** post #7 plus existing guide `/learning-center/foundation-repair-chicago/` | Held: #7 |
+| who to call for basement flooding | basement flooding who to call, flooded basement help | `/emergency-basement-flooding/` | Urgent / commercial | 5 | **High:** post #2 (same question, now answered on this page); medium: #9 | Held: #2 |
 | foundation piers | foundation piering, basement piering | `/helical-push-piers/` | Commercial | 5 | Medium: posts #3, #11 | Keep, monitor |
-| sump pump installation chicago | sump pump installation, battery backup | `/sump-pump-installation/` | Commercial local | 5 | **High:** post #4 plus existing guide `/learning-center/sump-pump-installation-chicago/` | Hold or retitle #4 |
-| foundation crack repair chicago | crack injection | `/foundation-crack-repair/` | Commercial local | 4 | **High:** post #14 plus existing guide `/learning-center/foundation-crack-repair-chicago/` | Hold or retitle #14 |
+| sump pump installation chicago | sump pump installation, battery backup | `/sump-pump-installation/` | Commercial local | 5 | **High:** post #4 plus existing guide `/learning-center/sump-pump-installation-chicago/` | Held: #4 |
+| foundation crack repair chicago | crack injection | `/foundation-crack-repair/` | Commercial local | 4 | **High:** post #14 plus existing guide `/learning-center/foundation-crack-repair-chicago/` | Held: #14 |
 | french drain installation | french drains chicago, drain tile | `/french-drain-drain-tile/` | Commercial | 5 | Medium: #5, #20 | Keep |
 | crawl space encapsulation chicago | crawl space repair near me | `/crawl-space-encapsulation/` | Commercial | 3 | Medium: #6, #16 | Keep |
 | exterior waterproofing | — | `/basement-waterproofing-chicago/` + guides | Informational | interior-vs-exterior ×2 | Medium: #8 vs two existing interior/exterior guides | Keep; consider merging the two older guides later |
@@ -268,9 +281,9 @@ straps; crack injection aftercare; window well covers vs drains.
 **Completed and verified**
 - Restore point tag; URL inventory (`seo-reports/url-inventory.csv`, regenerate with `python tools/seo_inventory.py --live`).
 - Missing-page 404 without redirect (live).
-- Titles/descriptions/H1 in §4; emergency "who to call" section; 40 guide links; improved 404 page; article H3 spacing.
+- Titles/descriptions/H1 in §4; emergency "who to call" section; 37 guide links; improved 404 page; article H3 spacing.
 - Lead-event tracking in §7 (local test, no data sent to Google, no Formspree lead created).
-- Site-wide checks: 106 pages, 0 broken links, 0 links to redirects, 0 duplicate titles/descriptions/H1, 0 horizontal overflow at 375/390/768/1024/1440 px, 0 console errors.
+- Site-wide checks (live, after the last deploy): 84 sitemap URLs all 200, 89 internal link targets all 200, 0 broken links, 0 links to redirects, 0 duplicate titles/descriptions/H1, 0 horizontal overflow at 375/390/768/1024/1440 px, 0 console errors.
 
 **Implemented, awaiting external validation**
 - New events in GA4 DebugView / Realtime after deploy (needs GA4 access).
@@ -311,3 +324,58 @@ straps; crack injection aftercare; window well covers vs drains.
 
 No ranking, traffic or lead improvement is claimed in this report. The changes have only
 just been deployed and need Google to recrawl them.
+
+---
+
+## 12. Independent review of this round (December 12, after the 7 posts were held)
+
+Everything above was rechecked against the repository, the rendered HTML on the live site and
+the original brief. Errors found and corrected:
+
+| # | Error | How it was found | Fix | Verified |
+|---|---|---|---|---|
+| 1 | **18 titles and 37 descriptions were outside the brief's 50–60 / 140–160 ranges**, including two titles set in this round (foundation repair 46, foundation crack repair 48). The earlier inventory used wider limits, so this report wrongly said the lengths were fine. | Live crawl, lengths measured on the rendered text | Rewritten from facts already on each page (table below); generator sources in `tools/` updated so a rebuild keeps them. `/privacy-policy/` (45 / 138) left as is on purpose. | Live crawl: 1 title and 1 description out of range, both on the privacy page |
+| 2 | Two scheduled posts' "More Homeowner Guides" cards linked to their own page. | Card-section check after holding the 7 posts | Pointed to the sump pump guide (commit `41f7384`) | Every post shows 3 different guides, none of them itself |
+| 3 | The flooding-after-rain post said "provides 24/7 emergency basement flooding assistance", which blurs phone availability and arrival time. | Claim audit of all new content | Now: the line is answered 24/7, and how soon a crew can arrive depends on location and conditions | Rendered text |
+| 4 | The inventory tool counted the 7 held drafts as indexable pages. | Inventory rerun | `tools/seo_inventory.py` skips `drafts/` and `seo-reports/` | 99 repo pages, 0 drafts listed |
+| 5 | This report gave stale counts (40 guide links, "Hold or retitle" for posts already held). | Report reread | Updated in §1, §9, §10 | — |
+
+**Claim audit:** the 20 new posts and the new emergency section were scanned for warranties,
+guarantees, licences, prices, percentages, response times, reviews, restoration or plumbing
+services. Apart from item 3, every claim is either already on the site (24/7 line, free estimates,
+30-year warranty "subject to written terms", pump-out) or general homeowner advice. One sentence
+in a held draft ("Prairie Shield lists 24/7 help…") should be rechecked if that draft is ever
+published.
+
+**Title and description changes in this review**
+
+| Page | New title | Description change |
+|---|---|---|
+| `/foundation-repair/` | Foundation Repair Company in Chicago, IL \| Prairie Shield | — |
+| `/foundation-crack-repair/` | Foundation Crack Repair in Chicago, IL \| Prairie Shield | — |
+| `/sump-pump-installation/` | Sump Pump Installation & Backup Chicago \| Prairie Shield | — |
+| `/bowed-wall-repair/` | Bowed Basement Wall Repair in Chicago \| Prairie Shield | — |
+| `/wet-basement-repair/` | Wet & Leaking Basement Repair Chicago \| Prairie Shield | — |
+| `/window-well-drains/` | Window Well Drain Installation Chicago \| Prairie Shield | + "in Chicagoland" |
+| `/carbon-fiber-wall-straps/` | Carbon Fiber Wall Straps in Chicago \| Prairie Shield | — |
+| `/special-offers/` | Special Offers on Waterproofing & Masonry \| Prairie Shield | — |
+| `/frequently-asked-questions/` | Foundation Repair & Waterproofing FAQs for Chicago Homes | reworded (147) |
+| `/learning-center/` | Learning Center: Chicago Basement & Foundation Guides | + "and foundation repair" |
+| `/contact/` | — | "the suburbs" → "the six surrounding counties" |
+| Elgin, Joliet, Aurora | "<Town>, IL Basement Waterproofing & Foundation Repair" | — |
+| 16 town pages | — | + "Call (847) 269-2907." |
+| 6 masonry pages (concrete resurfacing, masonry cleaning, masonry restoration, parapet, porch, residential) | — | + "Call (847) 269-2907." |
+| 12 Learning Center guides | 4 lengthened (concrete foundation repair, after heavy rain, warning signs, crack warning signs) | 11 rewritten from each guide's own headings |
+
+The exact old → new text for every page is in `tools/seo_meta_2026_12.py`.
+
+**What was retested after the fixes (live, commit `90be6f1`)**
+- 84 sitemap URLs return 200, with a self-referencing canonical, one H1 and valid JSON-LD on each; 0 duplicate titles or descriptions.
+- 89 internal link targets return 200; none points to a held or not-yet-published post.
+- 17 dated posts in the worker: the visible date and Article `datePublished` match the worker date; for the 13 December posts the sitemap `lastmod` matches too (the 4 November posts were edited later, so their `lastmod` is newer).
+- Worker unit tests: all pass (publish dates, sitemap filtering, 404 without redirect).
+- Lighthouse after-pass (§8): no regression.
+
+**Still unverified:** GA4 receiving the new events (needs DebugView or Realtime access), Google
+recrawling the new titles, and how Search Console reports the held URLs (they were never
+published, so none should appear).
