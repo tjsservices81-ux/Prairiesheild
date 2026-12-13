@@ -52,7 +52,7 @@
           if (!res.ok) { throw new Error('HTTP ' + res.status); }
 
           if (typeof window.gfTrackLead === 'function') {
-            window.gfTrackLead(formName);
+            window.gfTrackLead(formName, form.id || formName);
           }
 
           var savedOffer = formData.get('offer');

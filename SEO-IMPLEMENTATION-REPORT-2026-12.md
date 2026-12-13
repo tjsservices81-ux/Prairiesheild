@@ -1,0 +1,310 @@
+# Prairie Shield — SEO Implementation Report
+
+**Date:** December 12, 2026 · **Site:** https://www.prairieshieldwaterproofing.com/
+**Rollback point:** git tag `pre-seo-audit-2026-12-12` (commit `a231aff`), pushed to GitHub.
+**Data used:** GA4 "Pages and screens" export (Sep 13 – Dec 11, 2026), Search Console
+"Performance on Search" export (last 6 months, web, exported Dec 12), the 20-blog editorial
+plan, site source code, live HTTP checks and local Lighthouse runs.
+**Not available:** GA4, GTM, Search Console and Google Business Profile admin access; server
+logs. Everything that needs those is listed under *Remaining tasks*.
+
+---
+
+## 1. Executive summary
+
+The site was already technically healthy. The audit found no broken internal links, no
+redirect chains, no duplicate titles or descriptions, correct self-referencing canonicals on
+every indexable page, a complete sitemap and clean, consistent structured data. Lab
+performance is excellent (service pages 100/100 on mobile and desktop).
+
+The real gaps were:
+
+1. **No path from commercial pages to supporting content.** Eight of nine priority service
+   pages linked to no Learning Center guide. *Fixed:* every priority service page now has a
+   guide section (40 contextual links).
+2. **Emergency flooding page did not answer the "who to call" searches** behind its 1,198
+   impressions (www + non-www) and the 1,000+ impressions of "who to call" queries.
+   *Fixed:* new section "Who Should You Call When Your Basement Floods in Chicago?", new
+   title and description.
+3. **Lost "foundation piers" demand.** The old `/foundation-piers/` URL earned 870
+   impressions; its 301 target `/helical-push-piers/` never used the words "foundation
+   piers". *Fixed:* title, H1 and description now carry that phrase.
+4. **Lead tracking was incomplete** (no form_start, email, map or estimate events; phone
+   event named differently from the brief). *Fixed and tested.* GA4 shows 0 key events most
+   likely because `generate_lead` has not been marked as a key event in GA4 — that needs GA4
+   admin access.
+5. **Search Console data is mostly historical noise or branded.** Of 9,158 non-branded
+   impressions only 4 earned clicks. Many "position 1–2, zero clicks" rows look like
+   rank-tracker impressions (see §2). These were not used to drive changes.
+6. **Editorial plan cannibalization.** Seven of the 20 scheduled posts target the exact
+   keyword of an existing commercial page or guide. They are still scheduled; a decision is
+   needed before December 17 (see §9).
+
+---
+
+## 2. Findings from GA4 and Search Console
+
+### GA4 (all channels, grouped by page title)
+
+| Signal | Finding | Evidence |
+|---|---|---|
+| Two homepage titles (118 + 40 views) | **Not duplication.** The title changed on Nov 10 (added "\| Prairie Shield") and again on Nov 30 (shortened). GA4 kept both. | git `7b47dee`, `2e7e8e6` |
+| 0 key events | `generate_lead` already fired after a successful Formspree submission before this work. Either no form was submitted in the period or the event was never marked as a key event. Check the Formspree dashboard for submission counts, then mark the event in GA4. | `assets/js/forms.js`, `tracking.js` |
+| 9 "Page Not Found" views | The export groups by title, so the URLs are not in it. Before Dec 1 `/404` and `/index` looped; bots probing random paths are the other usual source. Find them in GA4 → Explore, dimension *Page path*, filter *Page title* = "Page Not Found…". | worker history |
+| Low engagement (Sump 2.1 s, Crawl 0.2 s, Crack 0 s, French drain 0 s) | Samples of 4–7 users are too small to judge content. GA4 loads after the first interaction or 3.5 s, so a visitor who leaves sooner records no engagement time. | `tracking.js` loader |
+| Likely automated/internal traffic | Every location page shows exactly 1 view, 0 s engagement, 4 events: the pattern of a single crawl or QA pass, not homeowners. | GA4 export |
+| Duplicate GA4 hits | **None.** The GTM container `GTM-MVTJZDWQ` is empty (no tags), so GA4 `G-JWKH73NLJC` is loaded only once, by `tracking.js`. | public gtm.js inspected |
+
+### Search Console (6 months, web)
+
+| Segment | Clicks | Impressions | Note |
+|---|---|---|---|
+| Branded queries (16) | 24 | 252 | "prairie shield …" |
+| Non-branded queries (806) | 4 | 9,158 | 0.04 % CTR |
+| United States | 43 | 10,394 | avg. position 24.5 |
+| Peru / Pakistan | 12 | 220 | avg. position ~5 on branded terms; most likely the team or agency, not customers |
+| Desktop vs mobile | 32 vs 35 | 7,141 vs 3,698 | desktop-heavy impressions are unusual for home services and fit rank-tracking tools |
+
+**Verified opportunities from the brief** (all confirmed in `Queries.csv`): basement
+waterproofing chicago 520 / pos 29.1; exterior waterproofing 327 / pos 2.0; who to call for
+basement flooding 318 / pos 47.8; chicago basement waterproofing 316 / pos 37.4; basement
+flooding who to call 315 / pos 42.1; foundation repair chicago 244 / 1 click / pos 16.2.
+
+**Unusual data, not acted on:** "foundation repair service" (223 imp, pos 1.0, 0 clicks),
+"basement waterproofing service" (194, pos 2.0), "exterior waterproofing" (327, pos 2.0) and
+"structural foundation repair batavia il" (159, pos 1.1). A real page-1 position with that many
+impressions would earn some clicks. The likeliest explanations are rank-checking tools or a
+local-pack/GBP appearance counted as position 1. Query-to-page data was not exported, so no
+page was changed for these.
+
+**Additional opportunities by bucket (non-branded):**
+
+| Bucket | Queries | Impressions | Best targets | Page |
+|---|---|---|---|---|
+| Pos 4–10 | 92 | 483 | basement waterproofing (45, 6.3), waterproofing services chicago (20, 9.4), basement repairs joliet (18, 9.7) | `/basement-waterproofing-chicago/`, `/service-areas/joliet/` |
+| Pos 11–20 | 132 | 1,345 | foundation repair chicago (244, 16.2), basement waterproofing near me (189, 12.1), basement repair chicago (131, 16.3), basement leak repair chicago (23, 13.8) | `/foundation-repair/`, `/basement-waterproofing-chicago/`, `/wet-basement-repair/` |
+| Pos 21–40 | 169 | 2,759 | basement waterproofing chicago (520), waterproofing company chicago (257), chicago waterproofing (238), chicago waterproofing company (235) | `/basement-waterproofing-chicago/` (now titled "…Company in Chicago") |
+| Pos 40+ | — | — | foundation piers (287, 43), foundation piering (268, 41.9), who to call when basement floods (141), sump pump installation chicago (116, 41.8) | `/helical-push-piers/`, `/emergency-basement-flooding/`, `/sump-pump-installation/` |
+
+### Domain history
+
+| GSC row | Explanation | Current behaviour (verified Dec 12) |
+|---|---|---|
+| `https://prairieshieldwaterproofing.com/` 40 clicks, pos 5.64 | Historical: the site served the bare domain until Oct 28; one-hop 301s since Nov 10. Mostly branded traffic. | 301 → `https://www.…/` in 1 hop |
+| `https://www.…/` 17 clicks, pos 22.3 | Canonical version; consolidating. | 200 |
+| `prairieshieldwaterproofing.com/basement-waterproofing/` 457 imp | URL moved to `/basement-waterproofing-chicago/` on Nov 13. | 301 in 1 hop |
+| `prairieshieldwaterproofing.com/foundation-piers/` 870 imp | URL from the previous site. | 301 → `/helical-push-piers/` |
+| `…/#gallery`, `#process`, `#faq` | Sitelink fragments of the homepage, not separate pages. | n/a |
+
+---
+
+## 3. Technical SEO changelog
+
+| Issue | URL | Before | After | Priority | Status | Validation |
+|---|---|---|---|---|---|---|
+| Missing page redirected before 404 | any extensionless missing path, e.g. `/home` | 301 to `/home/`, then 404 | 404 directly; real pages still 301 in one hop | Medium | Done (commit `a231aff`) | 14 worker unit cases; live `curl` |
+| Scheduled posts reachable by redirect | `/learning-center/<post>` before its date | 301 then 404 | 404 directly | Low | Done | unit test |
+| 404 page favoured masonry links | `/404.html` | 6 links, 3 of them masonry | Waterproofing & Foundation (6), Masonry (4), Find Your Way (4), estimate button; still HTTP 404 | Medium | Done | visual at 5 widths |
+| Article subheadings had no spacing rule | `.article-body > h3` (20 posts + new emergency section) | browser default | 1.1 rem, 1.6 rem top margin | Low | Done | visual |
+| Stale cache on changed assets | `styles.css`, `forms.js`, `tracking.js` | old `?v=` stamps | new content-hash stamps on all 106 pages and the area template | High (else visitors keep old JS) | Done | grep: no old stamps left |
+| Sitemap `lastmod` | 9 edited service pages | 2026-11-30 | 2026-12-12 | Low | Done | XML diff |
+| Domain consolidation | all 4 host/protocol variants | already one-hop 301 to `https://www.` | no change needed | — | Verified | `curl` on 10 variants |
+| Canonicals | 86 indexable pages | self-referencing, absolute, https www | no change needed | — | Verified | `seo-reports/url-inventory.csv` |
+| robots.txt / noindex | site | `/thank-you/`, `/admin/` disallowed; no stray noindex | no change needed | — | Verified | inventory |
+| Structured data | 103 pages | one `GeneralContractor`/`LocalBusiness` entity (`#business`), Service, BreadcrumbList, FAQPage, Article; no ratings or reviews | no change needed | — | Verified | JSON parse of every block; FAQ answers visible |
+
+---
+
+## 4. On-page SEO changelog
+
+| URL | Primary keyword | Previous title | New title | Description | H1 | Content / links |
+|---|---|---|---|---|---|---|
+| `/foundation-repair/` | foundation repair chicago | Foundation Repair Chicago \| Prairie Shield | Foundation Repair Chicago, IL \| Prairie Shield | unchanged (149 chars) | unchanged | + 6 guide links |
+| `/basement-waterproofing-chicago/` | basement waterproofing chicago; waterproofing company chicago | Basement Waterproofing in Chicago \| Prairie Shield | Basement Waterproofing Company in Chicago \| Prairie Shield | unchanged (160) | unchanged | + 6 guide links |
+| `/emergency-basement-flooding/` | who to call for basement flooding | Emergency Basement Flooding Chicago \| Prairie Shield | Flooded Basement in Chicago? Who to Call \| Prairie Shield | "Basement flooding in Chicago? Who to call first, what to do while you wait, and how Prairie Shield helps 24/7 with pump-out and failed sump pumps." (146) | unchanged | + "Who Should You Call…" section (6 situations); + 5 guide links |
+| `/helical-push-piers/` | foundation piers | Helical & Push Piers Chicago \| Prairie Shield | Helical & Push Foundation Piers Chicago \| Prairie Shield | "Foundation piers in Chicago: helical and push pier underpinning that stabilizes settling foundations, additions and porches. Free evaluations." (142) | Helical & Push **Foundation** Piers in Chicago | + 5 guide links |
+| `/foundation-crack-repair/` | foundation crack repair chicago | Foundation Crack Repair Chicago \| Foundation Repair Experts | Foundation Crack Repair Chicago \| Prairie Shield | unchanged | unchanged | + 4 guide links |
+| `/sump-pump-installation/` | sump pump installation chicago | unchanged | — | — | — | + 5 guide links |
+| `/crawl-space-encapsulation/` | crawl space encapsulation chicago | unchanged | — | — | — | + 3 guide links |
+| `/french-drain-drain-tile/` | french drain installation | unchanged | — | — | — | + 5 guide links |
+| `/bowed-wall-repair/` | bowed wall repair | unchanged | — | — | — | + 4 guide links |
+
+**The emergency section uses only claims already on the site.** Those claims are: 24/7 phone line,
+pump-out, emergency sump pump replacement, finding the entry point, and response time depending
+on location. It separates phone availability from arrival time ("How soon a crew can reach you
+depends on your location and conditions"). It also says plainly what the company does not do:
+plumbing repair (a plumber) and drying or rebuilding (a restoration company). It sends
+electrical or gas danger to 911 and the utility, and sewer backup to Chicago 311.
+
+**First screen of the low-engagement pages** (Sump, Crawl, Crack, French drain) was reviewed at
+375 px and 1440 px. Each already states the service, Chicago, the problem, a gold *Call* button and
+*Free Estimate*, plus a sticky *Call Now / Free Estimate* bar on mobile. No change was made: the
+GA4 samples are too small to show a problem, and §2 explains the measurement gap.
+
+---
+
+## 5. Redirect report
+
+| Original URL | Destination | Status | Reason | Validation |
+|---|---|---|---|---|
+| `http://prairieshieldwaterproofing.com/*` | `https://www.…/*` | 301, 1 hop | preferred host | curl |
+| `https://prairieshieldwaterproofing.com/*` | `https://www.…/*` | 301, 1 hop | preferred host | curl |
+| `http://www.…/*` | `https://www.…/*` | 301, 1 hop | https | curl |
+| `/index.html`, `/index`, `//` | `/` | 301, 1 hop | canonical | curl |
+| `/basement-waterproofing/` | `/basement-waterproofing-chicago/` | 301 | moved Nov 13 | curl |
+| `/foundation-piers/` | `/helical-push-piers/` | 301 | old site URL | worker table |
+| `/french-drain-systems/` | `/french-drain-drain-tile/` | 301 | old site URL | worker table |
+| `/tuckpointing-masonry/` | `/tuckpointing/` | 301 | old site URL | worker table |
+| `/porch-step-repair/` | `/porch-repair/` | 301 | retired | worker table |
+| `/masonry-concrete-repair/` | `/masonry-restoration/` | 301 | retired | worker table |
+| `/roofing-siding/` | `/` | 301 | service no longer offered | worker table |
+| `/blog/` | `/learning-center/` | 301 | merged Dec 1 | curl |
+| missing pages (e.g. `/home`) | — | **404 (new: no redirect first)** | avoid redirect-to-404 | curl after deploy |
+
+No missing URL is redirected to the homepage.
+
+---
+
+## 6. Internal linking report (added this round)
+
+All links point at final canonical URLs. Guides that are not yet published carry
+`data-publish`, so the worker hides their card until the publish date. No link ever points to a
+404.
+
+| Source (commercial page) | Destination guides | Cluster |
+|---|---|---|
+| `/foundation-repair/` | foundation-repair-7-warning-signs-chicago, foundation-repair-methods, foundation-warning-signs-chicago, foundation-repair-chicago-when-movement-needs-attention (Dec 17), bowed-basement-wall-which-signs-should-you-record (Dec 22), foundation-piers-5-questions-homeowners-should-ask (Dec 28) | Foundation repair |
+| `/basement-waterproofing-chicago/` | why-is-my-basement-wet-after-rain, interior-vs-exterior-waterproofing, basement-waterproofing-warning-signs-chicago, basement-leak-at-the-floor-wall-joint-next-steps (Dec 13), exterior-waterproofing-what-it-can-and-cannot-solve (Dec 16), basement-waterproofing-for-chicago-bungalows (Dec 23) | Basement waterproofing |
+| `/emergency-basement-flooding/` | why-is-my-basement-wet-after-rain, sump-pump-maintenance-guide, foundation-repair-after-heavy-rain, sump-pump-backup-what-happens-during-an-outage (Dec 16), basement-flooding-after-heavy-rain-5-first-checks (Dec 25) | Basement waterproofing / flooding |
+| `/sump-pump-installation/` | sump-pump-installation-chicago, sump-pump-installation-guide, sump-pump-maintenance-guide, sump-pump-backup… (Dec 16), sump-pump-installation-in-chicago-before-you-decide (Dec 18) | Sump pump |
+| `/crawl-space-encapsulation/` | basement-waterproofing-warning-signs-chicago, crawl-space-repair-near-me-moisture-or-structure (Dec 15), crawl-space-encapsulation-in-chicago-what-comes-first (Dec 23) | Crawl space |
+| `/foundation-crack-repair/` | foundation-crack-types, foundation-crack-repair-chicago, epoxy-vs-polyurethane-crack-injection, foundation-crack-repair-in-chicago-fix-the-right-cause (Dec 26) | Foundation cracks |
+| `/french-drain-drain-tile/` | why-is-my-basement-wet-after-rain, interior-vs-exterior-waterproofing, basement-leak-at-the-floor-wall-joint… (Dec 13), french-drain-installation-5-site-questions (Dec 17), french-drains-in-chicago-where-does-the-water-go (Dec 31) | French drain |
+| `/helical-push-piers/` | foundation-repair-methods, foundation-repair-chicago, foundation-repair-7-warning-signs-chicago, foundation-piers-5-questions… (Dec 28), basement-piering-what-does-the-process-address (Dec 31) | Foundation repair |
+| `/bowed-wall-repair/` | foundation-repair-7-warning-signs-chicago, foundation-repair-methods, foundation-warning-signs-chicago, bowed-basement-wall-which-signs… (Dec 22) | Foundation repair |
+| `/emergency-basement-flooding/` (in text) | `/sump-pump-installation/` ("working sump pump"), `/basement-waterproofing-chicago/` ("basement waterproofing") | Flooding → services |
+
+Anchor text is each guide's own title, which keeps anchors varied and avoids exact-match
+repetition. Every one of the 20 new posts already links to its commercial page in its body and
+to three related guides. Orphan check: no indexable page lacks an internal link, apart from
+About, Privacy and Thank-you. About and Privacy are linked from the navigation and footer, and
+Thank-you is intentionally unlinked.
+
+---
+
+## 7. Analytics report
+
+GA4 `G-JWKH73NLJC` via gtag in `assets/js/tracking.js`. Every event is also pushed to
+`dataLayer`, so GTM triggers can use it later. Parameters carry no personal data. GA4 adds
+`page_location` and `page_title` to every event automatically.
+
+| Event | Trigger | Parameters | Key event? | Method | Test result (local, Google requests blocked, Formspree mocked) |
+|---|---|---|---|---|---|
+| `generate_lead` | Formspree answers 2xx | form_name, form_id, service_name | **Yes — mark in GA4 admin (pending)** | forms.js → `gfTrackLead` | fired once on 200; **not** fired on 422 or on invalid ZIP; no PII |
+| `click_to_call` (was `phone_call`) | click on any `tel:` link | link_type=tel, cta_location, service_name | Secondary (intent, not a completed call) | delegated listener | ✔ |
+| `click_email` | click on `mailto:` | link_type=email, cta_location | No | delegated listener | ✔ |
+| `map_click` | click on a Google Maps link | link_type=map, cta_location | No | delegated listener | ✔ |
+| `estimate_click` | `data-cta` link to a form/contact page, or with estimate/inspection/quote text | cta_text, cta_location, link_type=cta | No | delegated listener | ✔ |
+| `cta_click` | other `data-cta` buttons, saving an offer/voucher | cta_text, cta_location | No | listener + `gfTrackCta` | ✔ |
+| `form_start` | first focus or input in a lead form, once per form per page view | form_name, form_id | No | listener | ✔ |
+| `scroll_75` | 75 % scroll depth, once per page view | percent_scrolled | No | listener | ✔ (unchanged logic) |
+
+**Renamed event:** `phone_call` became `click_to_call`, as the brief specifies. Historical
+`phone_call` data stays in GA4 under the old name.
+
+**Remaining step:** GA4 enhanced measurement *Form interactions* should be switched off.
+Otherwise it sends a second `form_start`, and its `form_submit` also counts failed attempts.
+
+---
+
+## 8. Performance report (Lighthouse 13.8, local Chrome, live site, before changes)
+
+PageSpeed Insights API was over its anonymous quota. Field data (CrUX) does not exist for this
+site yet (too little traffic), so all numbers are **lab** data.
+
+| Page | Device | Score | LCP | TBT | CLS | TTFB |
+|---|---|---|---|---|---|---|
+| Home | Mobile | 91 | 2.48 s | 282 ms | 0.000 | 115 ms |
+| Home | Desktop | 99 | 0.77 s | 0 ms | 0.000 | 118 ms |
+| Foundation repair | Mobile / Desktop | 100 / 100 | 1.30 / 0.38 s | 52 / 34 ms | 0 | ~140 ms |
+| Basement waterproofing | Mobile / Desktop | 100 / 100 | 1.22 / 0.37 s | 0 / 52 ms | 0 | ~125 ms |
+| Emergency flooding | Mobile / Desktop | 100 / 100 | 1.22 / 0.37 s | 12 / 0 ms | 0 | ~130 ms |
+| Sump pump | Mobile / Desktop | 100 / 100 | 1.23 / 0.36 s | 45 / 21 ms | 0 | ~115 ms |
+| Crawl space | Mobile / Desktop | 100 / 100 | 1.24 / 0.37 s | 0 / 0 ms | 0 | ~115 ms |
+
+The homepage mobile LCP element is the hero image. It is already preloaded, `fetchpriority=high`
+and not lazy-loaded; the delay is render time inside a very tall hero section. No performance
+change was made: every page meets the "good" thresholds in the lab and the risk outweighs the
+gain. This round added text sections and ~1 KB of JS/CSS, so no regression is expected. Re-run
+Lighthouse after deploy to record "after" values.
+
+---
+
+## 9. Content and keyword map, and editorial plan review
+
+| Primary keyword | Secondary | Target URL | Intent | Supporting guides (live + scheduled) | Cannibalization risk | Next action |
+|---|---|---|---|---|---|---|
+| basement waterproofing chicago | chicago basement waterproofing, waterproofing company chicago, basement waterproofing near me | `/basement-waterproofing-chicago/` | Commercial local | 6 (see §6) | **High:** posts #1, #13, #15 (and #17 vs `/service-areas/chicago/`) | Hold or retitle #1, #13, #15 |
+| foundation repair chicago | foundation repair service, structural foundation repair | `/foundation-repair/` | Commercial local | 6 | **High:** post #7 plus existing guide `/learning-center/foundation-repair-chicago/` | Hold or retitle #7 |
+| who to call for basement flooding | basement flooding who to call, flooded basement help | `/emergency-basement-flooding/` | Urgent / commercial | 5 | **High:** post #2 (same question, now answered on this page); medium: #9 | Hold #2 |
+| foundation piers | foundation piering, basement piering | `/helical-push-piers/` | Commercial | 5 | Medium: posts #3, #11 | Keep, monitor |
+| sump pump installation chicago | sump pump installation, battery backup | `/sump-pump-installation/` | Commercial local | 5 | **High:** post #4 plus existing guide `/learning-center/sump-pump-installation-chicago/` | Hold or retitle #4 |
+| foundation crack repair chicago | crack injection | `/foundation-crack-repair/` | Commercial local | 4 | **High:** post #14 plus existing guide `/learning-center/foundation-crack-repair-chicago/` | Hold or retitle #14 |
+| french drain installation | french drains chicago, drain tile | `/french-drain-drain-tile/` | Commercial | 5 | Medium: #5, #20 | Keep |
+| crawl space encapsulation chicago | crawl space repair near me | `/crawl-space-encapsulation/` | Commercial | 3 | Medium: #6, #16 | Keep |
+| exterior waterproofing | — | `/basement-waterproofing-chicago/` + guides | Informational | interior-vs-exterior ×2 | Medium: #8 vs two existing interior/exterior guides | Keep; consider merging the two older guides later |
+| bowed wall repair | — | `/bowed-wall-repair/` | Commercial | 4 | Low–medium: #10 | Keep |
+
+**Missing supporting topics** (verified services with no guide): wall anchors vs carbon fiber
+straps; crack injection aftercare; window well covers vs drains.
+
+---
+
+## 10. Remaining tasks
+
+**Completed and verified**
+- Restore point tag; URL inventory (`seo-reports/url-inventory.csv`, regenerate with `python tools/seo_inventory.py --live`).
+- Missing-page 404 without redirect (live).
+- Titles/descriptions/H1 in §4; emergency "who to call" section; 40 guide links; improved 404 page; article H3 spacing.
+- Lead-event tracking in §7 (local test, no data sent to Google, no Formspree lead created).
+- Site-wide checks: 106 pages, 0 broken links, 0 links to redirects, 0 duplicate titles/descriptions/H1, 0 horizontal overflow at 375/390/768/1024/1440 px, 0 console errors.
+
+**Implemented, awaiting external validation**
+- New events in GA4 DebugView / Realtime after deploy (needs GA4 access).
+- Search Console recrawl of the 9 edited pages (URL Inspection → Request indexing).
+
+**Pending platform access**
+- GA4: mark `generate_lead` as a key event; turn off enhanced-measurement form interactions; define internal traffic (team/agency IPs) and activate the filter; add `service_name`, `form_name`, `cta_location` as custom dimensions.
+- Search Console: confirm a Domain property exists (covers www and non-www), resubmit `sitemap.xml`.
+- GTM: the container is empty; either use it (GA4 config moved there and removed from `tracking.js`, never both) or remove the loader to save ~330 KB on interaction.
+- Google Business Profile: confirm the website link uses `https://www.` and add UTM parameters to measure GBP clicks separately.
+
+**Pending business information**
+- Decision on the 7 high-risk scheduled posts (§9): #7 (Dec 17), #4 (Dec 18), #15 (Dec 20), #1 (Dec 21), #14 (Dec 26), #2 and #13 (Dec 30).
+- Real reviews, project photos with locations, financing terms, email address: still placeholders per README.
+- Whether the company installs backflow valves or overhead sewers. The site implies it in one guide; if yes, the emergency page can say so.
+
+**Recommended future improvements**
+- Location pages: 7 county + 17 town pages. Several show 1 view and 0 s engagement. Review them for thin or near-duplicate copy before adding more.
+- Merge `interior-vs-exterior-waterproofing` and `basement-waterproofing-methods-interior-exterior`; they answer the same question.
+
+---
+
+## 11. 30 / 60 / 90-day monitoring plan
+
+| Metric | Where | Day 30 | Day 60 | Day 90 |
+|---|---|---|---|---|
+| Organic clicks / impressions, non-branded | GSC, filter queries not containing "prairie\|shield" | Baseline: 4 clicks / 9,158 impr. (6 mo). Expect impressions on edited pages first | Compare with the previous 60 days | Compare with the previous 90 days |
+| Positions for the 6 priority keywords | GSC queries | record | trend | trend |
+| Organic CTR on edited titles | GSC pages: `/emergency-basement-flooding/`, `/helical-push-piers/`, `/basement-waterproofing-chicago/`, `/foundation-repair/` | 28-day vs previous 28 days | — | — |
+| Organic landing-page sessions | GA4 → Landing page, session default channel = Organic Search | baseline | — | — |
+| Confirmed leads | GA4 key event `generate_lead` + Formspree inbox (they must match) | weekly | weekly | weekly |
+| Phone intent | GA4 `click_to_call` (intent only; confirm calls from the phone bill or call tracking) | weekly | — | — |
+| Organic conversion rate | generate_lead ÷ organic sessions | — | first read | trend |
+| Indexed pages | GSC → Pages (expect ~86 indexed + 20 new posts by Jan 1) | check | check | check |
+| Broken URLs | GSC → Not found (404); GA4 page title "Page Not Found…" by page path | review | review | review |
+| Core Web Vitals | GSC → Core Web Vitals once CrUX has data; Lighthouse monthly | run | run | run |
+| Commercial page performance | GSC page filter for the 9 service pages | review | review | review |
+
+No ranking, traffic or lead improvement is claimed in this report. The changes have only
+just been deployed and need Google to recrawl them.

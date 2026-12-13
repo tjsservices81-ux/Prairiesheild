@@ -2,6 +2,9 @@
    PRAIRIE SHIELD Waterproofing & Foundation Repair — tracking.js
    GA4 + Google Ads event tracking.
 
+   Events: generate_lead (key event), click_to_call, click_email,
+   map_click, estimate_click, cta_click, form_start, scroll_75.
+
    GA4 (G-JWKH73NLJC) is loaded here with gtag.js. Google Tag Manager
    (GTM-MVTJZDWQ) is loaded separately in each page's <head>. Google
    Ads IDs below are still placeholders; see GOOGLE-ADS-GA4-SETUP.md.
@@ -49,25 +52,31 @@
   else { window.addEventListener('load', function () { setTimeout(loadGtag, 3500); }); }
 
   // Current page's service, set via <body data-service="..."> on each page.
+  // GA4 adds page_location and page_title to every event on its own.
   var pageService = document.body.getAttribute('data-service') || 'general';
-  var pagePath = window.location.pathname;
 
-  /** Send an event to GA4, and to the dataLayer so GTM triggers can use it. */
+  /** Send an event to GA4, and to the dataLayer so GTM triggers can use it.
+      Parameters never carry personal data: no names, emails, phone numbers
+      or messages from the forms. */
   function track(eventName, params) {
-    params = params || {};
+    params = Object.assign({ service_name: pageService }, params || {});
     window.gtag('event', eventName, params);
     window.dataLayer.push(Object.assign({ event: eventName }, params));
   }
 
+  function whereClicked(el) {
+    return el.getAttribute('data-location') || 'page';
+  }
+
   /* ----------------------------------------------------------
-     generate_lead — fired by forms.js after a successful
-     form submission (exposed as window.gfTrackLead).
+     generate_lead — the key event. Fired by forms.js only after
+     Formspree accepts the submission (HTTP 2xx), never on a click
+     or a failed attempt. One per accepted submission.
      ---------------------------------------------------------- */
-  window.gfTrackLead = function (formName) {
+  window.gfTrackLead = function (formName, formId) {
     track('generate_lead', {
-      service: pageService,
-      page_path: pagePath,
-      form_name: formName
+      form_name: formName || 'unknown',
+      form_id: formId || formName || 'unknown'
     });
 
     /* STEP 2 (see GOOGLE-ADS-GA4-SETUP.md):
@@ -81,42 +90,63 @@
     */
   };
 
-  /** Manual CTA event (used by offers.js for save_offer). */
+  /** Manual CTA event (used by offers.js for save_offer / save_voucher). */
   window.gfTrackCta = function (ctaName, detail) {
     track('cta_click', {
       cta_text: ctaName,
-      page_path: pagePath,
-      service: pageService,
       cta_location: detail || 'page'
     });
   };
 
   /* ----------------------------------------------------------
-     phone_call — any tel: link click.
+     Link clicks: one listener, one event per click.
+       click_to_call  tel: links (intent to call, not a completed call)
+       click_email    mailto: links
+       map_click      Google Maps / directions links
+       estimate_click Free estimate / inspection CTAs (data-cta that
+                      lead to a form or the contact page)
+       cta_click      any other data-cta button
      ---------------------------------------------------------- */
+  var ESTIMATE = /estimate|inspection|quote/i;
   document.addEventListener('click', function (e) {
-    var tel = e.target.closest('a[href^="tel:"]');
-    if (!tel) { return; }
-    track('phone_call', {
-      page_path: pagePath,
-      service: pageService,
-      button_location: tel.getAttribute('data-location') || 'page'
-    });
+    var el = e.target.closest('a, [data-cta]');
+    if (!el) { return; }
+    var href = el.getAttribute('href') || '';
+    var text = (el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 100);
+
+    if (href.indexOf('tel:') === 0) {
+      track('click_to_call', { link_type: 'tel', cta_location: whereClicked(el) });
+    } else if (href.indexOf('mailto:') === 0) {
+      track('click_email', { link_type: 'email', cta_location: whereClicked(el) });
+    } else if (/google\.[a-z.]+\/maps|maps\.google\.|maps\.app\.goo\.gl|goo\.gl\/maps/.test(href)) {
+      track('map_click', { link_type: 'map', cta_location: whereClicked(el) });
+    } else if (el.hasAttribute('data-cta')) {
+      var isEstimate = /#lead-form|\/contact\//.test(href) || ESTIMATE.test(text);
+      track(isEstimate ? 'estimate_click' : 'cta_click', {
+        cta_text: text,
+        cta_location: whereClicked(el),
+        link_type: 'cta'
+      });
+    }
   });
 
   /* ----------------------------------------------------------
-     cta_click — Free Estimate / Get a Quote / Schedule
-     Inspection / Emergency Help buttons (marked with data-cta).
+     form_start — first interaction with each lead form, once per
+     form per page view. If GA4 enhanced measurement "Form
+     interactions" is switched on, switch it off: it would send a
+     second form_start, and its form_submit counts failed attempts.
      ---------------------------------------------------------- */
-  document.addEventListener('click', function (e) {
-    var cta = e.target.closest('[data-cta]');
-    if (!cta) { return; }
-    track('cta_click', {
-      cta_text: (cta.textContent || '').trim(),
-      page_path: pagePath,
-      service: pageService,
-      cta_location: cta.getAttribute('data-location') || 'page'
-    });
+  document.querySelectorAll('form[data-formspree]').forEach(function (form) {
+    var started = false;
+    function start() {
+      if (started) { return; }
+      started = true;
+      var nameField = form.querySelector('input[name="form-name"]');
+      var formName = (nameField && nameField.value) || form.getAttribute('name') || 'unknown';
+      track('form_start', { form_name: formName, form_id: form.id || formName });
+    }
+    form.addEventListener('focusin', start);
+    form.addEventListener('input', start);
   });
 
   /* ----------------------------------------------------------
@@ -130,7 +160,7 @@
     if (scrollable <= 0) { return; }
     if ((window.scrollY || doc.scrollTop) / scrollable >= 0.75) {
       scrollFired = true;
-      track('scroll_75', { page_path: pagePath, service: pageService });
+      track('scroll_75', { percent_scrolled: 75 });
       window.removeEventListener('scroll', onScroll);
     }
   }
