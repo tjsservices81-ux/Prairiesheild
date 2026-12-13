@@ -37,8 +37,9 @@ The real gaps were:
    impressions only 4 earned clicks. Many "position 1–2, zero clicks" rows look like
    rank-tracker impressions (see §2). These were not used to drive changes.
 6. **Editorial plan cannibalization.** Seven of the 20 scheduled posts target the exact
-   keyword of an existing commercial page or guide. They are still scheduled; a decision is
-   needed before December 17 (see §9).
+   keyword of an existing commercial page or guide. **Held back on December 12** at the
+   owner's request: moved to `drafts/learning-center/` (never served), with their cards,
+   sitemap entries, llms.txt lines and schedule removed (see §9). 13 posts remain scheduled.
 
 ---
 
@@ -184,6 +185,8 @@ All links point at final canonical URLs. Guides that are not yet published carry
 | `/bowed-wall-repair/` | foundation-repair-7-warning-signs-chicago, foundation-repair-methods, foundation-warning-signs-chicago, bowed-basement-wall-which-signs… (Dec 22) | Foundation repair |
 | `/emergency-basement-flooding/` (in text) | `/sump-pump-installation/` ("working sump pump"), `/basement-waterproofing-chicago/` ("basement waterproofing") | Flooding → services |
 
+*Update, Dec 12:* the cards for the three held posts in this table (foundation-repair-chicago-when-movement-needs-attention, sump-pump-installation-in-chicago-before-you-decide and foundation-crack-repair-in-chicago-fix-the-right-cause) were removed. That leaves 37 guide links.
+
 Anchor text is each guide's own title, which keeps anchors varied and avoids exact-match
 repetition. Every one of the 20 new posts already links to its commercial page in its body and
 to three related guides. Orphan check: no indexable page lacks an internal link, apart from
@@ -280,7 +283,7 @@ straps; crack injection aftercare; window well covers vs drains.
 - Google Business Profile: confirm the website link uses `https://www.` and add UTM parameters to measure GBP clicks separately.
 
 **Pending business information**
-- Decision on the 7 high-risk scheduled posts (§9): #7 (Dec 17), #4 (Dec 18), #15 (Dec 20), #1 (Dec 21), #14 (Dec 26), #2 and #13 (Dec 30).
+- The 7 held posts (#1, #2, #4, #7, #13, #14, #15) are in `drafts/learning-center/`. Before publishing any of them, retitle it away from its commercial page's keyword; then move the folder back and restore its card, sitemap entry, llms.txt line and worker date (`tools/hold_posts.py` explains the steps).
 - Real reviews, project photos with locations, financing terms, email address: still placeholders per README.
 - Whether the company installs backflow valves or overhead sewers. The site implies it in one guide; if yes, the emergency page can say so.
 
