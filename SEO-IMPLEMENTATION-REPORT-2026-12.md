@@ -379,3 +379,33 @@ The exact old → new text for every page is in `tools/seo_meta_2026_12.py`.
 **Still unverified:** GA4 receiving the new events (needs DebugView or Realtime access), Google
 recrawling the new titles, and how Search Console reports the held URLs (they were never
 published, so none should appear).
+
+---
+
+## 13. Response to the PGM strategy PDF (December 13, 2026)
+
+Source: `seo-strategy-prairie-shield-waterproofing-foundation--2026-12-13.pdf` (5 pages, generated
+by a third-party SEO tool). Each item was checked against the live site before acting on it.
+
+| PDF item | What the site actually showed | Action | Status |
+|---|---|---|---|
+| Duplicate content on 82 of 85 pages (s7) | About 35 % of each page is shared template (header, trust bar, badge strip, offers, reviews, process, footer), which is normal for a service site. The real duplication was in the 13 scheduled December posts: 80 paragraphs and FAQ answers were repeated word for word across them. | Removed the repeated "A detail worth sharing" note and generic closing paragraph from all 13 posts. Each generic FAQ is now kept only in the first post that uses it. The closing call to action names each post's topic. Tool: `tools/dedupe_posts_2026_12.py`. | Done; now 0 repeated paragraphs inside post bodies apart from the shared template |
+| Redirect chain (s6, s40) | Not reproducible. 12 variants tested (http/https, bare/www, no trailing slash, retired URLs) all reach the final page in **1 hop**. The only multi-hop link is Google's own `google.com/maps?cid=…` link, which cannot be changed from this side. | None | Verified |
+| Duplicate title / meta (s44, s45) | Not reproducible: 0 duplicate titles, descriptions or H1s across 97 indexable pages. Likely from an older crawl (homepage title history). | None | Verified |
+| Only 1 of 13 image alts carries a keyword (s53) | The badge strip repeats 6 badges 5 times per page for the scrolling effect, so crawlers counted the same 6 badge alts 5 times. Copies 2 to 5 were already hidden from screen readers. | Hidden copies now have `alt=""` (2,496 alts on 104 files). Each badge's own alt stays as is: a badge alt must describe the badge, not carry keywords. Photo alts already describe the work shown. | Done |
+| Keyword + city in the first 250 characters (s18–s31) | Foundation crack repair, crawl space and sump pump openings lacked "Chicago" or the keyword. | Opening sentences now read "Foundation crack repair in Chicago…", "Crawl space encapsulation in Chicago…" and "…keeps a Chicago basement dry…". | Done |
+| No FAQ answering People Also Ask (s34–s57) | Not accurate. The sump pump (10), foundation repair (7), waterproofing (9), crack (7) and crawl space (6) pages already answer the usual PAA questions (cost, duration, placement, insurance, lifespan) in visible HTML and FAQPage schema. | None. List the exact PAA questions from the tool if any are still missing. | Verified |
+| Reduce H2s from 12 to 1 | Not applied. The H2s are the page's real sections (estimate form, signs, causes, process, before/after, offers, reviews, FAQ, guides, related, CTA). A one-H2 page would hurt structure and accessibility for no proven gain. The tool contradicts itself elsewhere ("competitor median is 8"). | None | Decision |
+| Add "foundation repair" to the crack repair title | Not applied: it would make the crack page compete with `/foundation-repair/` for the same keyword (cannibalization). | None | Decision |
+| City / keyword in the URL slug (s55–s62) | `/basement-waterproofing-chicago/` already has it. The brief forbids changing ranking URLs only to add keywords. | None | Decision |
+| Trim the 2,112-word page | No page has exactly that count; the long pages are the sump pump (≈2,660 words with template) and waterproofing (≈2,500) pages. Cutting content is a separate, riskier change; their FAQ and sections are what answers PAA. | Not done; revisit after GSC shows engagement data | Pending decision |
+| Homepage Core Web Vitals 90 (s41, s43) | Lab score 91 → 96 on mobile in the last pass; LCP 2.5 s (just at the "good" limit). | Monitor; no change | Monitoring |
+| Connect GSC, geogrid, rank tracking; citations; GBP logo/photos/info; link building | Outside the website code. | See *Remaining tasks* | Needs platform access |
+
+**Also found while checking the PDF:** every page shows three customer review cards attributed to
+"Google review" (e.g. "Ipro Repair · Google review"). The README still lists *Real reviews* as a
+placeholder to replace. The badges also claim "Chicago's Top 3 Home Improvement Company", "BBB
+Accredited Business", "Google Reviews 5 stars" and "100% Satisfaction Guarantee". These were not
+added in this work, but the business should confirm each one is real and current. Unverifiable
+review or accreditation claims are a legal and trust risk, and they matter more once citation
+building starts.
