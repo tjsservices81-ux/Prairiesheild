@@ -31,7 +31,7 @@ def pages():
               for d, _, fs in os.walk(os.path.join(ROOT, "learning-center")) for f in fs if f == "index.html"]
     out = {}
     for f in sorted(set(files)):
-        if f in SKIP or f.startswith(("tools/", "photo-source/", "brand-source/")):
+        if f in SKIP or f.startswith(("tools/", "photo-source/", "brand-source/", "drafts/", "seo-reports/")):
             continue
         path = "/" + f[: -len("index.html")] if f.endswith("index.html") else "/" + f
         out[path] = open(os.path.join(ROOT, f), encoding="utf-8").read()

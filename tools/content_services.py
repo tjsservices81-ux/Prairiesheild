@@ -24,7 +24,7 @@ def related(exclude):
 SERVICES = [
     dict(
         slug="wet-basement-repair", name="Wet Basement Repair", option="Wet Basement Repair",
-        title="Wet Basement Repair Chicago | Prairie Shield",
+        title="Wet &amp; Leaking Basement Repair Chicago | Prairie Shield",
         desc="Wet or leaking basement in Chicagoland? We find where the water gets in — cracks, floor joint, sewer backup or water table — and fix the cause.",
         h1="Wet Basement Repair in Chicago &amp; the Suburbs",
         lead="Puddles after rain, a damp smell, wet carpet along one wall — a wet basement always has a cause. We find it, explain it and fix it properly.",
@@ -94,7 +94,7 @@ SERVICES = [
     ),
     dict(
         slug="carbon-fiber-wall-straps", name="Carbon Fiber Wall Straps", option="Carbon Fiber Wall Straps",
-        title="Carbon Fiber Wall Straps Chicago | Prairie Shield",
+        title="Carbon Fiber Wall Straps in Chicago | Prairie Shield",
         desc="Carbon fiber straps stop bowing basement walls from moving further, installed from inside with minimal disruption. Chicagoland, free inspection.",
         h1="Carbon Fiber Wall Reinforcement",
         lead="When a basement wall has started to bow, carbon fiber straps lock it in place — strong, slim and installed from inside in a day.",
@@ -162,8 +162,8 @@ SERVICES = [
     ),
     dict(
         slug="window-well-drains", name="Window Well Drains", option="Window Well Drains",
-        title="Window Well Drains Chicago | Prairie Shield",
-        desc="Basement window leaking when it rains? A window well without a working drain fills with water. We install and repair window well drains.",
+        title="Window Well Drain Installation Chicago | Prairie Shield",
+        desc="Basement window leaking when it rains? A window well without a working drain fills with water. We install and repair window well drains in Chicagoland.",
         h1="Window Well Drain Repair &amp; Installation",
         lead="If water pours in around a basement window during storms, the window well is usually filling up with nowhere to drain. That is a straightforward fix.",
         photo=("photo-window-well-drains.webp", "Window well with a new drain and gravel base installed by Prairie Shield", 948, 1200),

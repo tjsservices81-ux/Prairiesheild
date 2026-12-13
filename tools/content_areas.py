@@ -543,9 +543,10 @@ def town_page(t):
     county = COUNTY_NAMES[t["county"]]
     return dict(
         path=town_url(t["slug"]),
-        title=f"{place} Basement Waterproofing &amp; Foundation Repair",
+        title=(f"{place} Basement Waterproofing &amp; Foundation Repair" if len(place) > 6
+               else f"{place}, IL Basement Waterproofing &amp; Foundation Repair"),
         desc=(f"Basement waterproofing, foundation crack repair, sump pumps and masonry in {place}, IL. "
-              "Free estimates and 24/7 emergency service."),
+              "Free estimates and 24/7 emergency service. Call (847) 269-2907."),
         h1=f"Basement Waterproofing &amp; Foundation Repair in {place}, IL",
         lead=t["lead"], tagline=f"Serving {place} &middot; {t['county_name']}",
         crumbs=[("Service Areas", AREAS), (county, f"{AREAS}{t['county']}/"), (place, town_url(t["slug"]))],

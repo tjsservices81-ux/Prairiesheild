@@ -39,7 +39,7 @@ ARTICLES = [
         slug="interior-vs-exterior-waterproofing",
         title="Interior vs Exterior Basement Waterproofing: Which Do You Need?",
         short="Interior vs Exterior Waterproofing",
-        desc="How interior drain tile and exterior waterproofing differ, how disruptive each is, and which suits Chicago, finished and older basements.",
+        desc="How interior drain tile and exterior waterproofing differ, how disruptive each is, and which one suits Chicago, finished and older basements.",
         summary="How the two main approaches work, and why most Chicago homes are waterproofed from inside.",
         sections=[
             (None, ["There are two broad ways to keep water out of a basement: stop it at the outside face of the wall, or let it reach the wall and manage it inside. Both work. Which one is right depends on your house, your lot and what is actually causing the water."]),
@@ -94,7 +94,7 @@ ARTICLES = [
         slug="foundation-repair-chicago",
         title="Foundation Repair in Chicago: Protect Your Home From Structural Damage",
         short="Foundation Repair in Chicago",
-        desc="What causes foundation problems in Chicago, the warning signs to watch for, the main repair methods and how to prevent future damage.",
+        desc="What causes foundation problems in Chicago, the warning signs to watch for, the main repair methods and how to prevent future damage to your home.",
         summary="Causes, warning signs and repair options for Chicago homes with foundation problems.",
         image=("/assets/images/photo-foundation-repair.webp", "Foundation repair work on a Chicago-area home"),
         sections=[
