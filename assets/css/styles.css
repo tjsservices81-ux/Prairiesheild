@@ -1963,3 +1963,48 @@ html.a11y-read :is(main, .site-footer) :is(p, h1, h2, h3, h4, h5, h6, li, blockq
 
 /* Emergency call-out used as a paragraph instead of a heading (homepage) */
 .emergency-banner .emergency-banner__title { font-family: var(--font-heading); font-weight: 800; line-height: 1.15; letter-spacing: -0.01em; color: var(--white); font-size: 1.5rem; margin-bottom: 0.5rem; }
+
+/* ---------- Learning Center: search, categories, guide cards ---------- */
+.hero--compact { padding-block: 2.5rem 2.75rem; }
+.hero--compact .hero__grid { grid-template-columns: minmax(0, 1fr); }
+.hero--compact .hero__lead a { color: var(--gold-soft); }
+#guides-heading { scroll-margin-top: 11rem; }
+.guide-tools { margin-bottom: 1.5rem; }
+.guide-search { max-width: 40rem; margin-inline: auto; }
+.guide-search label { display: block; margin-bottom: 0.4rem; font-weight: 600; color: var(--navy); }
+.guide-search__field { position: relative; }
+.guide-search__field svg { position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: var(--ink-soft); pointer-events: none; }
+.guide-search__field input {
+  width: 100%; min-height: 3.25rem; padding: 0.7rem 1rem 0.7rem 2.9rem;
+  color: var(--ink); background: var(--white);
+  border: 1px solid #7C8296; border-radius: var(--radius); box-shadow: var(--shadow-sm);
+}
+.guide-tools__label { margin: 1.6rem 0 0.7rem; font-size: 1.08rem; text-align: center; }
+.guide-cats { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; padding: 0; list-style: none; }
+.guide-cat {
+  display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding: 0.5rem 1rem;
+  font-family: var(--font-heading); font-weight: 700; font-size: 0.88rem; color: var(--navy);
+  background: var(--white); border: 1px solid #B9C3D0; border-radius: 999px; cursor: pointer;
+  transition: background-color 0.2s var(--ease), border-color 0.2s var(--ease);
+}
+.guide-cat__count { min-width: 1.4em; font-family: var(--font-body); font-weight: 600; font-size: 0.8rem; color: var(--ink-soft); text-align: center; }
+.guide-cat[aria-pressed="true"] { color: var(--white); background: var(--navy); border-color: var(--navy); }
+.guide-cat[aria-pressed="true"] .guide-cat__count { color: var(--gold-soft); }
+@media (hover: hover) and (pointer: fine) {
+  .guide-cat:hover { border-color: var(--navy); }
+}
+.guide-status { min-height: 1.65em; margin-top: 1.1rem; text-align: center; font-size: 0.93rem; color: var(--ink-soft); }
+.guide-grid .service-card { overflow: hidden; }
+.guide-grid .service-card[hidden] { display: none; }
+.guide-card__img { width: calc(100% + 2.7rem); max-width: none; margin: -1.5rem -1.35rem 0.4rem; aspect-ratio: 16 / 9; object-fit: cover; }
+.guide-card__meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.2rem 0.8rem; font-size: 0.8rem; color: var(--ink-soft); }
+.guide-card__cat { font-weight: 600; color: var(--red-dark); }
+.guide-empty { max-width: 34rem; margin: 1rem auto 0; text-align: center; }
+.guide-empty .btn { margin-top: 1rem; }
+.guide-more { margin-top: 2rem; text-align: center; }
+.guide-form { max-width: 36rem; margin: 2.5rem auto 0; text-align: left; }
+
+/* ---------- Form cards are white even inside navy sections ---------- */
+.section--navy .form-card h3 { color: var(--navy); }
+.section--navy .form-card :is(.form-card__sub, .offer-banner__label, .offer-banner__value, .offer-banner__hint, .form-required-note) { color: var(--ink-soft); }
+.section--navy .form-card .offer-banner.is-saved .offer-banner__value { color: var(--success); }
