@@ -97,6 +97,14 @@ const SCHEDULED = {
   '/learning-center/foundation-piers-5-questions-homeowners-should-ask/': '2026-12-28',
   '/learning-center/french-drains-in-chicago-where-does-the-water-go/': '2026-12-31',
   '/learning-center/basement-piering-what-does-the-process-address/': '2026-12-31',
+  '/learning-center/find-the-source-of-basement-water-chicago/': '2026-12-29',
+  '/learning-center/foundation-repair-before-selling-or-buying-a-home/': '2026-12-29',
+  '/learning-center/diy-vs-professional-foundation-crack-repair/': '2026-12-29',
+  '/learning-center/wet-basement-first-48-hours/': '2026-12-30',
+  '/learning-center/basement-waterproofing-before-finishing-your-basement/': '2026-12-30',
+  '/learning-center/foundation-crack-repair-concrete-block-brick-walls/': '2026-12-30',
+  '/learning-center/foundation-repair-in-winter-chicago/': '2026-12-31',
+  '/learning-center/basement-waterproofing-in-winter-spring-thaw/': '2026-12-31',
 };
 
 // Whether the canonical path serves something: a static file, or a page that
