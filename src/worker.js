@@ -3,6 +3,8 @@
 // trailing slash or a retired URL) gets ONE 301 straight to the final
 // https://www. address, so crawlers and visitors never follow a chain.
 // Everything else is served from the static files as normal.
+import { NEW_YEAR, addNewYear } from './new-year.js';
+
 const CANONICAL_ORIGIN = 'https://www.prairieshieldwaterproofing.com';
 const CANONICAL_HOST = 'www.prairieshieldwaterproofing.com';
 const BARE_HOST = 'prairieshieldwaterproofing.com';
@@ -53,13 +55,14 @@ export default {
     // Scheduled posts: 404 until their date; their cards, sitemap entries and
     // llms.txt lines are removed until then too.
     const pending = Object.keys(SCHEDULED).filter(p => !isLive(SCHEDULED[p]));
-    if (pending.length === 0) return env.ASSETS.fetch(request);
+    const newYear = isLive(NEW_YEAR.from) && !isLive(NEW_YEAR.until);
+    if (pending.length === 0 && !newYear) return env.ASSETS.fetch(request);
     if (pending.includes(url.pathname)) return notFound(request, env);
 
     const res = await env.ASSETS.fetch(request);
     const type = res.headers.get('content-type') || '';
     if (res.status !== 200) return res;
-    if (url.pathname === '/sitemap.xml' || url.pathname === '/llms.txt') {
+    if (pending.length && (url.pathname === '/sitemap.xml' || url.pathname === '/llms.txt')) {
       let text = await res.text();
       for (const p of pending) {
         text = url.pathname === '/sitemap.xml'
@@ -69,9 +72,10 @@ export default {
       return new Response(text, { status: 200, headers: freshHeaders(res.headers) });
     }
     if (type.includes('text/html')) {
-      const rewritten = new HTMLRewriter()
-        .on('[data-publish]', { element(el) { if (!isLive(el.getAttribute('data-publish'))) el.remove(); } })
-        .transform(res);
+      const rewriter = new HTMLRewriter()
+        .on('[data-publish]', { element(el) { if (!isLive(el.getAttribute('data-publish'))) el.remove(); } });
+      if (newYear) addNewYear(rewriter);
+      const rewritten = rewriter.transform(res);
       return new Response(rewritten.body, { status: 200, headers: freshHeaders(res.headers) });
     }
     return res;
